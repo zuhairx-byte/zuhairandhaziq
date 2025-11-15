@@ -1,0 +1,45 @@
+using UnityEngine;
+
+[RequireComponent(typeof(Rigidbody))]
+public class CarController : MonoBehaviour
+{
+    public float motorForce = 1500f;
+    public float brakeForce = 3000f;
+    public float steerAngle = 30f;
+
+    private Rigidbody rb;
+
+    void Start()
+    {
+        rb = GetComponent<Rigidbody>();
+        rb.mass = 1200f;
+        rb.centerOfMass = new Vector3(0, -0.5f, 0);
+    }
+
+    void FixedUpdate()
+    {
+        float v = Input.GetAxis("Vertical");   // W/S or arrow keys
+        float h = Input.GetAxis("Horizontal"); // A/D or arrow keys
+
+        // Apply simple forward force
+        Vector3 forward = transform.forward * v * motorForce * Time.fixedDeltaTime;
+        rb.AddForce(forward);
+
+        // Simple steering: rotate based on speed and input
+        float speedFactor = Mathf.Clamp01(rb.velocity.magnitude / 20f);
+        float steer = h * steerAngle * speedFactor * Time.fixedDeltaTime * 50f;
+        transform.Rotate(0, steer, 0);
+
+        // Handbrake
+        if (Input.GetKey(KeyCode.Space))
+        {
+            rb.velocity *= 0.96f;
+        }
+
+        // Basic brake
+        if (v < -0.1f)
+        {
+            rb.AddForce(-rb.velocity * brakeForce * Time.fixedDeltaTime);
+        }
+    }
+}
